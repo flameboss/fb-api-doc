@@ -2033,6 +2033,12 @@ components:
       tags:
         - name: Device
       summary: Sound configuration and status
+      description: |-
+        status is "alarm" while an alert (pit or meat) is waiting to be
+        acknowledged, and "off" once it has been: on a target with a buzzer
+        that is whether it is making a noise. A target with no buzzer (fb450)
+        still reports status this way, so a client can show the alert, and
+        reports config "off" whatever a sound downlink asks for.
       payload:
         type: object
         properties:
@@ -2042,6 +2048,7 @@ components:
           config:
             type: string
             enum: [off, chirps, alarms]
+            description: Always "off" on a target with no buzzer (fb450).
           status:
             type: string
             enum: [alarm, off]
