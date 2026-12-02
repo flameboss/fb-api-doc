@@ -1539,6 +1539,12 @@ components:
       tags:
         - name: Network
       summary: WiFi connection information
+      description: |-
+        Sent in a sync, when wifi joins, drops or fails to join, when rssi
+        has moved 10 dB or more from what the last wifi_cx carried, and in
+        reply to a wifi_cx downlink. Smaller changes in the signal are not
+        sent: for a current rssi, send a wifi_cx downlink, and the reply
+        carries a reading taken as it is sent.
       payload:
         type: object
         properties:
