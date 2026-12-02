@@ -222,6 +222,12 @@ channels:
       To request update of all settings and readings, publish a sync message to
       this topic.
       For example: '{"name": "sync"}'
+
+      The apps send each downlink over Bluetooth as well as here, so that
+      whichever link is up delivers it. The target acts on, and answers, only
+      the first copy: a payload identical to one that came in on the other
+      link within 5 seconds is dropped without an answer. A downlink repeated
+      on the same link is acted on each time.
     parameters:
       deviceId:
         description: The integer unique identifier of the Flame Boss target
