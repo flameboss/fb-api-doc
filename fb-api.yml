@@ -2395,7 +2395,11 @@ components:
       tags:
         - name: Device
       summary: DC input voltage
-      description: This uplink is published when dc_input changes 0.1 volts.
+      description: >-
+        This uplink is published to the server when the input sags 10% below
+        its high since boot and when it recovers, on connect once it has
+        sagged since boot, and in reply to a dc_input downlink. A supply that
+        has not sagged sends nothing on its own.
       payload:
         type: object
         properties:
@@ -2405,12 +2409,24 @@ components:
           value:
             type: integer
             description: Input voltage in decivolts
+          min:
+            type: integer
+            description: Lowest input voltage since boot in decivolts
+          max:
+            type: integer
+            description: Highest input voltage since boot in decivolts
+          sags:
+            type: integer
+            description: Times the input sagged 10% below max since boot
         required:
           - name
           - value
         example:
           name: "dc_input"
           value: 120
+          min: 118
+          max: 121
+          sags: 0
 
     meat_alarm_triggered_up:
       tags:
