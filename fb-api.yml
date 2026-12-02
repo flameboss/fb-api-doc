@@ -1565,7 +1565,21 @@ components:
             description: RSSI signal strength
           code:
             type: integer
-            description: Last error code from attempting to join the configured access point. Useful for diagnosing whether the SSID or password is wrong.
+            description: |-
+              Last error code from attempting to join the configured access
+              point. Useful for diagnosing whether the SSID or password is
+              wrong. A failed join sends wifi_cx over Bluetooth with it.
+
+              - `0`: no error
+              - `1`: the join timed out
+              - `2`: wrong password
+              - `3`: the access point was not found
+              - `4`: the join failed for another reason
+              - `8`: the target left the network itself, e.g. to change to a
+                new configuration
+
+              Older ESP32 firmware passed the ESP-IDF disconnect reason
+              through instead (15, 201, 202, 203, 204 and others).
         required:
           - name
         example:
