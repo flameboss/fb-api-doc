@@ -66,6 +66,21 @@ info:
     Password: The Device PIN (shown on the controller's settings screen)
     Topics: Publish downlinks to flameboss/<device_id>/recv and listen for uplinks on flameboss/<device_id>/send/data
 
+    ### Switching from HTTP to MQTT (Flame Boss 200, 300 and 500)
+
+    The headed WiFi-only controllers (Flame Boss 200, 300 and 500) can run only one local server at a time.
+    When they connect to WiFi they start a small HTTP server on port 80 and do not listen on port 1883.
+    To reach the MQTT broker, first send this HTTP request to the controller:
+
+    `GET http://<controller_ip>/switch`
+
+    The controller answers "Switched to Flame Boss Protocol". Once that HTTP connection closes, it stops
+    the HTTP server and starts the MQTT broker on port 1883. Wait a couple of seconds before connecting.
+
+    The controller stays in MQTT mode until its WiFi restarts (for example after a power cycle or a
+    reconnect), when it comes back up on HTTP. If you cannot connect to port 1883, send `/switch` again and retry.
+    If the request fails, the controller may already have switched: go ahead and try port 1883.
+
     ## Bluetooth
 
     Targets send and receive the same JSON messages over Bluetooth as they do over the network and MQTT, with one exception: the messages tagged **Bluetooth** in this document exist only on that transport. `auth` is rejected outright when it arrives over MQTT; `ping`, `pong` and `mqtt_cx` are sent and answered only on a Bluetooth link.
@@ -1692,7 +1707,6 @@ components:
           port: 8883
           tls: true
           username: "D-12345"
-          keepalive: 15
           keepalive: 60
 
     mqtt_down:
