@@ -237,6 +237,12 @@ channels:
       To request update of all settings and readings, publish a sync message to
       this topic.
       For example: '{"name": "sync"}'
+
+      The apps send each downlink over Bluetooth as well as here, so that
+      whichever link is up delivers it. The target acts on, and answers, only
+      the first copy: a payload identical to one that came in on the other
+      link within 5 seconds is dropped without an answer. A downlink repeated
+      on the same link is acted on each time.
     parameters:
       deviceId:
         description: The integer unique identifier of the Flame Boss target
@@ -1548,6 +1554,12 @@ components:
       tags:
         - name: Network
       summary: WiFi connection information
+      description: |-
+        Sent in a sync, when wifi joins, drops or fails to join, when rssi
+        has moved 10 dB or more from what the last wifi_cx carried, and in
+        reply to a wifi_cx downlink. Smaller changes in the signal are not
+        sent: for a current rssi, send a wifi_cx downlink, and the reply
+        carries a reading taken as it is sent.
       payload:
         type: object
         properties:
@@ -1568,7 +1580,21 @@ components:
             description: RSSI signal strength
           code:
             type: integer
-            description: Last error code from attempting to join the configured access point. Useful for diagnosing whether the SSID or password is wrong.
+            description: |-
+              Last error code from attempting to join the configured access
+              point. Useful for diagnosing whether the SSID or password is
+              wrong. A failed join sends wifi_cx over Bluetooth with it.
+
+              - `0`: no error
+              - `1`: the join timed out
+              - `2`: wrong password
+              - `3`: the access point was not found
+              - `4`: the join failed for another reason
+              - `8`: the target left the network itself, e.g. to change to a
+                new configuration
+
+              Older ESP32 firmware passed the ESP-IDF disconnect reason
+              through instead (15, 201, 202, 203, 204 and others).
         required:
           - name
         example:
@@ -2035,6 +2061,12 @@ components:
       tags:
         - name: Device
       summary: Sound configuration and status
+      description: |-
+        status is "alarm" while an alert (pit or meat) is waiting to be
+        acknowledged, and "off" once it has been: on a target with a buzzer
+        that is whether it is making a noise. A target with no buzzer (fb450)
+        still reports status this way, so a client can show the alert, and
+        reports config "off" whatever a sound downlink asks for.
       payload:
         type: object
         properties:
@@ -2044,6 +2076,7 @@ components:
           config:
             type: string
             enum: [off, chirps, alarms]
+            description: Always "off" on a target with no buzzer (fb450).
           status:
             type: string
             enum: [alarm, off]
@@ -2428,7 +2461,11 @@ components:
       tags:
         - name: Device
       summary: DC input voltage
-      description: This uplink is published when dc_input changes 0.1 volts.
+      description: >-
+        This uplink is published to the server when the input sags 10% below
+        its high since boot and when it recovers, on connect once it has
+        sagged since boot, and in reply to a dc_input downlink. A supply that
+        has not sagged sends nothing on its own.
       payload:
         type: object
         properties:
@@ -2438,12 +2475,24 @@ components:
           value:
             type: integer
             description: Input voltage in decivolts
+          min:
+            type: integer
+            description: Lowest input voltage since boot in decivolts
+          max:
+            type: integer
+            description: Highest input voltage since boot in decivolts
+          sags:
+            type: integer
+            description: Times the input sagged 10% below max since boot
         required:
           - name
           - value
         example:
           name: "dc_input"
           value: 120
+          min: 118
+          max: 121
+          sags: 0
 
     meat_alarm_triggered_up:
       tags:
